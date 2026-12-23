@@ -4,7 +4,7 @@ Use this example to answer two questions from separate order and dispatch export
 
 ## One order, several parcels
 
-[Download the free split shipment checker](https://github.com/Kyle-bb/Kyle-bb/raw/refs/heads/main/samples/order-shipment-reconciliation/check-parcels.html) or [inspect the source](check-parcels.html). Open the saved HTML file in your browser. The page works offline. It does not upload your rows.
+Get the **free split shipment checker**. [Download the sample collection (ZIP)](https://github.com/Kyle-bb/Kyle-bb/archive/refs/heads/main.zip), extract it and open `samples/order-shipment-reconciliation/check-parcels.html` in your browser. For just the checker, open [the HTML file](check-parcels.html) and select **Download raw file**. The page works offline. It does not upload your rows.
 
 1. Copy three columns without headings in this order — order ID, unique parcel reference, units. Use one row per parcel. The checker accepts up to 5,000 rows.
 2. Choose **Check rows**. Two different parcel references with four and three units give seven shipped units. If the same reference appears twice, both rows and every other row for the affected order stay out of the totals. Correct the export before comparing.
