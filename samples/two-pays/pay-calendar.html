@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Two pays, one fortnight | WalletFlow worksheet</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#122e30;--muted:#48625f;--line:#d5e2db;--pine:#00634e;--ice:#def2e7;--violet:#6246a8;--red:#a73122;--paper:#f5f7f2}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0;gap:13px;border-bottom:1px solid var(--line)}
+main,header,footer{width:min(1220px,94%);margin:auto}
+section,aside,div,fieldset,label{min-width:0}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(33px,4.2vw,58px);letter-spacing:-.052em;line-height:1.08;margin:7px 0 11px}
+h2{font-size:21px;letter-spacing:-.035em}
+h3{font-size:16px}
+strong{font-weight:700}
+a{color:var(--pine);text-underline-offset:3px}
+button,.btn{background:white;color:var(--ink);font:inherit;font-size:14px;font-weight:650;line-height:1.3;border:1px solid #b4c9bf;border-radius:10px;cursor:pointer;min-height:42px;padding:9px 14px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button:hover,.btn:hover{background:var(--ice)}
+button.primary,.btn.primary{background:var(--pine);color:white;border-color:var(--pine)}
+button.primary:hover,.btn.primary:hover{background:#054739}
+:focus-visible{outline:3px solid #0571c5;outline-offset:3px}
+.brand,.actions,.row,.legend{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.brand{font-weight:760;font-size:20px;letter-spacing:-.7px}
+.mark{background:var(--pine);display:grid;grid-template-columns:repeat(2,8px);gap:3px;padding:8px;border-radius:11px}
+.mark i{height:8px;border-radius:2px;background:#cefbd7}
+.mark i:last-child{background:#d5c9fa}
+.row{justify-content:space-between}
+.intro{padding:32px 0 25px;display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.muted,.intro p{color:var(--muted)}
+.small{font-size:13px}
+.tag{font-size:12px;font-weight:710;letter-spacing:.095em;text-transform:uppercase;color:var(--pine)}
+.flag{background:#e8e0f8;color:#4f397f;border-radius:7px;padding:5px 9px;font-size:13px;font-weight:650}
+.flag.user{background:var(--ice);color:var(--pine)}
+.layout{display:grid;grid-template-columns:minmax(402px, .92fr) minmax(0,1.4fr);gap:22px;align-items:start}
+.panel{border-radius:19px;background:white;border:1px solid var(--line);padding:22px;box-shadow:0 4px 16px #17392c04}
+.stack{display:grid;gap:18px}
+label{display:block;color:var(--muted);font-size:13px;font-weight:620}
+input,select{display:block;width:100%;max-width:100%;min-width:0;background:white;color:var(--ink);border:1px solid #b3c9c0;border-radius:8px;padding:8px;font:inherit;font-weight:480;font-size:15px;min-height:44px;margin-top:4px}
+input::placeholder{color:#697b77}
+input[aria-invalid=true]{border-color:var(--red);background:#fff7f5}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 7px}
+.currency{position:relative;display:block}
+.currency::before{content:'$';position:absolute;inset:50% auto auto 9px;transform:translateY(-50%);font-size:15px;font-weight:550;color:var(--muted)}
+.currency input{padding-left:23px}
+.group{border-top:1px solid var(--line);padding-top:15px;margin-top:18px}
+.add{border:0;color:var(--pine);background:var(--paper);min-height:38px;padding:8px 11px}
+.items{display:grid;gap:11px;margin-top:12px}
+.entry{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(94px,1fr) minmax(90px,1fr) 36px;gap:7px;align-items:center}
+.entry input,.entry select{margin:0}
+.entry select{padding-inline:5px}
+.entry .kind{grid-column:1/4;display:flex;align-items:center;gap:10px}
+.kind select{width:auto;min-height:35px;font-size:14px;border-color:var(--line);background:#f2f8f3;padding:4px 7px}
+.kind select.variable{background:#f5f1ff;color:var(--violet)}
+.remove{width:36px;padding:0;font-size:22px;font-weight:400;min-height:42px;background:transparent;border-color:transparent;color:var(--muted)}
+.remove:hover{color:var(--red);background:#ffeeeb}
+.entry+.entry:has(.kind){padding-top:10px;border-top:1px dotted var(--line)}
+.privacy{margin-top:18px;border-radius:10px;background:var(--paper);padding:12px}
+.result{padding:0;overflow:hidden}
+.top{background:#113c35;color:white;padding:22px 24px}
+.top .tag{color:#cbebd9}
+#range{font-size:15px;letter-spacing:0;font-weight:550}
+.figures{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.score{font-size:clamp(24px,2.75vw,39px);font-weight:650;line-height:1.15;letter-spacing:-.045em;overflow-wrap:anywhere;margin:6px 0 5px}
+.top .small{color:#d0e4dc}
+.score.negative{color:#ffb9ab}
+.dot{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;background:#93edbd}
+.dot.alt{background:#d1bfff;border-radius:2px}
+.chartbox{padding:19px 22px}
+.note{padding:13px 15px;background:var(--ice);color:#124c40;border-radius:11px;font-size:14px;overflow-wrap:anywhere}
+.note.alert{background:#fff0e9;color:#80331f}
+.legend{padding:18px 0 5px;font-size:13px;gap:8px 20px;color:var(--muted)}
+.key{width:20px;border-top:3px solid var(--pine);display:inline-block;vertical-align:middle;margin-right:6px}
+.key.alt{border-top:3px dashed var(--violet)}
+svg{width:100%;height:auto;display:block;overflow:visible}
+#summary{font-size:14px;border-top:1px solid var(--line);padding-top:12px}
+.days{padding-top:17px}
+table{font-size:14px;border-collapse:collapse;width:100%;table-layout:fixed;margin-top:10px}
+th,td{text-align:right;vertical-align:top;padding:11px 5px;border-top:1px solid var(--line);overflow-wrap:anywhere}
+thead th{font-size:12px;color:var(--muted);font-weight:670;text-align:right;border:0}
+th:first-child{text-align:left;width:46%;padding-left:0}
+tbody th{font-weight:630}
+td{font-weight:570}
+td.negative{color:var(--red);background:#fff5f1}
+tr.quiet>*{color:var(--muted);font-size:13px;font-weight:430;padding-block:7px}
+tr.quiet td.negative{color:var(--red)}
+.detail{font-size:13px;font-weight:450;color:var(--muted);line-height:1.45}
+.detail.var{color:var(--violet)}
+.error{padding:18px;border:1px solid #ebaea3;color:#852d22;background:#fff4ee;border-radius:14px}
+[hidden]{display:none!important}
+.cta{padding:22px 0;border-top:1px solid var(--line);margin-top:22px;gap:14px}
+.cta p{max-width:680px;font-size:14px;margin-top:5px}
+footer{padding-bottom:26px}
+.jump{display:none}
+@media(max-width:950px){
+.layout{grid-template-columns:1fr}.intro{align-items:flex-start;flex-direction:column}.jump{display:inline-flex}
+main,header,footer{width:min(710px,92%)}.figures .score{font-size:34px}
+}
+@media(max-width:600px){
+.brand{font-size:18px}.mark{padding:6px}header{padding:13px 0;gap:8px}.actions{gap:7px}.actions button,.btn{padding:8px 10px;font-size:13px}
+.intro{padding:21px 0 17px;gap:12px}.intro p{font-size:15px}
+.panel,.chartbox,.top{padding:15px}.result{padding:0}.layout,.stack{gap:14px}
+.fields{grid-template-columns:1.1fr 1fr;gap:7px}input,select{font-size:16px}
+.entry{grid-template-columns:1fr 1fr 36px;gap:7px}
+.entry>label:first-child{grid-row:1;grid-column:1/3}
+.entry .remove{grid-column:3;grid-row:1}
+.entry .kind{grid-column:1/4}
+.entry>label:nth-child(2){grid-column:1}
+.entry>label:nth-child(3){grid-column:2/4}
+.entry+.entry{border-top:1px dotted var(--line);padding-top:10px}
+.figures{gap:10px;font-size:13px}.figures .score{font-size:clamp(21px,6.1vw,31px)}.top .small{font-size:12px}
+.legend{font-size:12px;gap:6px 13px}.key{width:15px}
+th:first-child{width:40%}th,td{padding:9px 3px;font-size:13px}.detail{font-size:12px}
+.top .row{gap:2px}#range{font-size:14px}
+}
+@media(max-width:355px){.fields{grid-template-columns:1fr}.figures{grid-template-columns:1fr}.brand{font-size:16px}.actions button{font-size:12px}}
+@media print{
+@page{size:A4;margin:11mm}body{font-size:10pt;color:#000;background:white}main,header,footer{width:100%}
+header{padding:0 0 8px}.actions,form,.cta,.jump,.mark,.chartbox .legend,#chart,.intro p{display:none!important}
+.layout,.stack{display:block}.intro{padding:10px 0}h1{font-size:22pt}.panel{box-shadow:none;padding:7px 0;border:0}.top,.top .tag,.top .small,.score.negative{color:#142927}.top,.chartbox,.note{background:white;padding:4px 0}
+.figures{margin-top:5px}.figures .score{font-size:19pt;margin:0}.note,#summary{font-size:9pt}
+th,td,tr.quiet>*{padding:4px 2px;font-size:9pt}.detail{font-size:8pt}tr{break-inside:avoid}.days table{margin-top:2px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>WalletFlow</div>
+  <div class="actions"><button id="print" type="button">Print / PDF</button></div>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <span class="tag">14-day household planner · AUD</span>
+      <h1>Two pays, one fortnight.</h1>
+      <p>See which bills fall short if a shift payment or a second income arrives late.</p>
+    </div>
+    <div class="actions"><button id="sample" type="button">Load example</button><button id="blank" class="primary" type="button">Start blank</button></div>
+  </div>
+  <noscript>This worksheet needs JavaScript enabled for local calculations.</noscript>
+  <div class="layout">
+    <form class="panel" id="inputs" autocomplete="off" spellcheck="false" novalidate>
+      <div class="row"><h2>Your fortnight</h2><a class="jump" href="#results">See results ↓</a></div>
+      <div class="fields">
+        <label>First day<input type="date" id="start" min="1900-01-01" max="9999-12-18" required></label>
+        <label>Opening cash<span class="currency"><input id="opening" inputmode="decimal" required></span></label>
+      </div>
+      <p class="muted small">Use the balance before day one’s transactions. Changing the first day shifts every entry by the same number of days.</p>
+      <div class="group">
+        <div class="row"><h3>Pay coming in</h3><button class="add" id="addPay" type="button">+ Add pay</button></div>
+        <p class="small muted">Add each payment once. Mark uncertain pay as expected.</p>
+        <div class="items" id="pay"></div>
+      </div>
+      <div class="group">
+        <div class="row"><h3>Bills &amp; spending</h3><button class="add" id="addBill" type="button">+ Add bill</button></div>
+        <p class="small muted">Include spending such as groceries and transport.</p>
+        <div class="items" id="bill"></div>
+      </div>
+      <div class="privacy small muted">Entries stay on this page. The worksheet saves nothing, sends no data and has no trackers. Print or save a PDF before closing to keep a copy.</div>
+      <a class="jump" style="margin-top:12px" href="#results">See results ↓</a>
+    </form>
+    <div id="results" tabindex="-1">
+      <div id="error" class="error" role="alert" hidden></div>
+      <div id="valid" class="stack" hidden>
+        <section class="panel result">
+          <div class="top">
+            <div class="row"><span id="mode" class="flag">Fictional example</span><h2 id="range"></h2></div>
+            <div class="figures" id="figures"></div>
+          </div>
+          <div class="chartbox">
+            <div id="gap" class="note" aria-live="polite" aria-atomic="true"></div>
+            <div class="legend"><span><i class="key"></i>Confirmed pay only</span><span><i class="key alt"></i>With expected pay</span></div>
+            <div id="chart"></div>
+            <div id="summary"></div>
+          </div>
+        </section>
+        <section class="panel days">
+          <div class="row"><h2>Day by day</h2><a class="jump" href="#start">Edit entries ↑</a></div>
+          <p class="muted small">Balances at the end of each day. Same-day pay is counted before bills, so check actual payment times separately.</p>
+          <table aria-label="Daily transactions and closing balances in Australian dollars">
+            <thead><tr><th scope="col">Day and entries</th><th scope="col">Confirmed only</th><th scope="col">With expected</th></tr></thead>
+            <tbody id="days"></tbody>
+          </table>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<footer>
+  <div class="row cta">
+    <div><h3>Keep planning with WalletFlow</h3>
+      <p class="muted">For recurring bills and shared household forecasts, start with 14 days of Pro. No card required. You move to Free unless you choose a paid plan. Enter your details separately in WalletFlow.</p></div>
+    <div class="actions"><a class="btn" href="https://walletflow.com.au/pricing" target="_blank" rel="noopener noreferrer">View pricing</a><a class="btn primary" href="https://walletflow.com.au/signup" target="_blank" rel="noopener noreferrer">Start free trial ↗</a></div>
+  </div>
+  <p class="small muted">This estimate uses only the dates and amounts entered. It doesn’t check bank balances, fees or payment order. General planning tool only.</p>
+</footer>
+<script id="calculations">
+"use strict";
+const Calendar = (() => {
+  const dayMS=86400000;
+  function dates(start) {
+    if(!/^\d{4}-\d\d-\d\d$/.test(start)||start<'1900-01-01'||start>'9999-12-18') throw Error("Enter a valid first day from 1 January 1900 to 18 December 9999.");
+    const t=Date.parse(start+'T00:00:00Z');
+    if(!Number.isFinite(t)||new Date(t).toISOString().slice(0,10)!==start) throw Error("Enter a valid calendar date.");
+    return Array.from({length:14},(_,i)=>new Date(t+dayMS*i).toISOString().slice(0,10));
+  }
+  function cents(raw,opening=false) {
+    const s=String(raw).trim();
+    if(!/^-?(?:\d{1,9}|\d{1,3}(?:,\d{3}){1,2})(?:\.\d{1,2})?$/.test(s)) throw Error("Enter an amount up to $999,999,999.99 with at most two decimal places.");
+    const [d,f=""]=s.replace(/^-|,/g,"").split(".");
+    const value=(Number(d)*100+Number(f.padEnd(2,"0")))*(s[0]==="-"?-1:1);
+    if(!opening&&value<=0) throw Error("Pay and bill amounts must be greater than zero.");
+    return value||0;
+  }
+  function calculate(start,opening,entries){
+    const labels=dates(start);
+    if(!Number.isSafeInteger(opening)||Math.abs(opening)>99999999999||entries.length>200)throw Error("Check the opening balance and use at most 200 entries.");
+    let confirmed=opening, expected=opening;
+    const days=labels.map(date=>({date,entries:[],confirmed:0,expected:0}));
+    for(const x of entries) {
+      if(!Number.isInteger(x.day)||x.day<0||x.day>=14||!['confirmed','expected','bill'].includes(x.type)||!Number.isSafeInteger(x.amount)||x.amount<=0||x.amount>99999999999) throw Error("Check the date, amount and type of every item.");
+      days[x.day].entries.push(x);
+    }
+    for(const day of days) {
+      day.entries.sort((a,b)=>Number(a.type==='bill')-Number(b.type==='bill'));
+      for(const x of day.entries){
+        const delta=x.type==='bill'?-x.amount:x.amount;
+        if(x.type!=='expected') confirmed+=delta;
+        expected+=delta;
+      }
+      day.confirmed=confirmed; day.expected=expected;
+    }
+    const low=k=>days.reduce((best,d)=>d[k]<best[k]?d:best);
+    return {days,opening,lowConfirmed:low('confirmed'),lowExpected:low('expected'),gap:days.find(d=>d.confirmed<0),gapExpected:days.find(d=>d.expected<0),end:days[13]};
+  }
+  const sample=[
+    ["Pay","1800.00",7,"confirmed"],["Shift pay","650.00",3,"expected"],
+    ["Groceries","210.00",1,"bill"],["Rent","820.00",4,"bill"],["Phone","65.00",6,"bill"],
+    ["Rego","720.00",9,"bill"],["Power","220.00",12,"bill"]
+  ];
+  const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  return {dates,cents,calculate,sample,escape};
+})();
+</script>
+<script id="interface">
+"use strict";
+const $=id=>document.getElementById(id), esc=Calendar.escape;
+const dollars=new Intl.NumberFormat("en-AU",{style:"currency",currency:"AUD"});
+const money=n=>dollars.format(n/100);
+const format=(date,options)=>new Intl.DateTimeFormat("en-AU",{...options,timeZone:"UTC"}).format(new Date(date+"T00:00:00Z"));
+const short=d=>format(d,{day:"numeric",month:"short"});
+const full=d=>format(d,{day:"numeric",month:"short",year:"numeric"});
+const weekday=d=>format(d,{day:"numeric",month:"short",weekday:"short"});
+const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+let mode="", dirty=false, seq=0, listed="";
+const entries=()=>Array.from(document.querySelectorAll(".entry"));
+function options(dates,day){
+  return dates.map((d,i)=>'<option value="'+i+'"'+(i===day?' selected':'')+'>'+short(d)+'</option>').join("");
+}
+function updateDates(){
+  const s=$("start").value;
+  if(listed===s)return;
+  const ds=Calendar.dates(s);
+  for(const sel of document.querySelectorAll(".date"))sel.innerHTML=options(ds,Number(sel.value));
+  listed=s;
+}
+function add(name,amount,day,type,focus=false){
+  const bill=type==="bill", node=document.createElement("div"), label=(bill?"Bill ":"Payment ")+(++seq);
+  node.className="entry";
+  const ds=Calendar.dates(listed||today());
+  node.innerHTML='<label><input class="name" aria-label="'+label+' name" maxlength="45" placeholder="'+(bill?'Bill':'Pay')+'"></label>'+
+    '<label class="currency"><input class="amount" aria-label="'+label+' amount in AUD" inputmode="decimal" placeholder="0.00" required></label>'+
+    '<label><select class="date" aria-label="'+label+' due date">'+options(ds,day)+'</select></label>'+
+    '<button class="remove" aria-label="Remove '+label+'" type="button">×</button>'+
+    (bill?'':'<label class="kind">Timing<select aria-label="'+label+' certainty"><option value="confirmed">Confirmed</option><option value="expected">Expected only</option></select></label>');
+  node.querySelector(".name").value=name;
+  node.querySelector(".amount").value=amount;
+  if(!bill)node.querySelector(".kind select").value=type;
+  node.querySelector("button").onclick=()=>{node.remove();edit();$(bill?"addBill":"addPay").focus()};
+  $(bill?"bill":"pay").append(node);
+  if(focus)node.querySelector(".name").focus();
+}
+function lineChart(days){
+  const amounts=days.flatMap(d=>[d.confirmed,d.expected]);
+  let upper=Math.max(0,...amounts), lower=Math.min(0,...amounts);
+  if(upper===lower)upper=100;
+  const W=540,H=186,X=i=>10+520*i/13,Y=v=>16+(upper-v)*143/(upper-lower),zero=Y(0);
+  const path=k=>days.map((d,i)=>X(i)+','+Y(d[k])).join(' ');
+  let svg='<svg viewBox="0 0 540 199" role="img" aria-label="Closing balances for each day. Values appear in the table below.">'+
+    '<rect x="10" y="'+zero+'" width="520" height="'+(159-zero)+'" fill="#fff1ec"/>'+
+    '<path d="M10 '+zero+'H530" stroke="#93a9a4" stroke-width="1.5"/>'+
+    '<text x="10" y="'+(zero-5)+'" font-size="13" fill="#445955">$0</text>';
+  for(const [k,colour] of [["confirmed","#00634e"],["expected","#6246a8"]]){
+    svg+='<polyline stroke="'+colour+'" stroke-width="3.5" '+(k==="expected"?'stroke-dasharray="7 6" ':'')+'points="'+path(k)+'" fill="none" stroke-linejoin="round"/>';
+  }
+  days.forEach((d,i)=>{
+    if(d.confirmed<0) svg+='<circle cx="'+X(i)+'" cy="'+Y(d.confirmed)+'" r="4.3" fill="#a73122"/>';
+    if([0,3,6,9,13].includes(i))svg+='<text x="'+X(i)+'" y="'+H+'" text-anchor="'+(i===0?'start':i===13?'end':'middle')+'" fill="#465e60" font-size="16">'+short(d.date)+'</text>';
+  });
+  return svg+'</svg>';
+}
+function render(r){
+  const {days,end,gap,gapExpected,lowConfirmed:lo,lowExpected:alt}=r;
+  $("range").textContent=full(days[0].date)+" – "+full(end.date);
+  $("mode").textContent=mode; $("mode").className="flag"+(mode==="Your entries"?" user":"");
+  $("figures").innerHTML=[["Confirmed only",lo,"confirmed"],["With expected",alt,"expected"]].map(([title,d,k])=>
+    '<div><span class="dot '+(k==="expected"?"alt":"")+'"></span>'+title+
+    '<div class="score '+(d[k]<0?"negative":"")+'">'+money(d[k])+'</div><div class="small">Lowest close · '+short(d.date)+'</div></div>').join('');
+  const bills=gap?gap.entries.filter(x=>x.type==='bill').map(x=>x.name).join(', '):'';
+  let msg=gap?'First shortfall on '+weekday(gap.date)+(bills?' after '+bills:'')+'. The day closes '+money(-gap.confirmed)+' below zero with confirmed pay only.':'Confirmed pay keeps every closing balance at or above zero.';
+  if(gap)msg+=gapExpected?' Even with expected pay, the first shortfall is '+money(-gapExpected.expected)+' on '+short(gapExpected.date)+'.':' Including expected pay keeps every day at or above zero.';
+  $("gap").textContent=msg; $("gap").className="note"+(gap?" alert":"");
+  $("chart").innerHTML=lineChart(days);
+  $("summary").textContent="Opening "+money(r.opening)+". Closing on "+short(end.date)+" with confirmed pay only "+money(end.confirmed)+", or "+money(end.expected)+" including expected pay.";
+  $("days").innerHTML=days.map(d=>'<tr class="'+(d.entries.length?'':'quiet')+'"><th scope="row">'+weekday(d.date)+d.entries.map(x=>'<div class="detail '+(x.type==='expected'?'var':'')+'">'+esc(x.name)+(x.type==='expected'?' (expected)':'')+' '+(x.type==='bill'?'−':'+')+money(x.amount)+'</div>').join('')+'</th>'+[d.confirmed,d.expected].map(n=>'<td class="'+(n<0?'negative':'')+'">'+money(n)+'</td>').join('')+'</tr>').join('');
+}
+function refresh(){
+  const rows=entries();
+  $("addPay").disabled=$("addBill").disabled=rows.length>=200;
+  for(const x of document.querySelectorAll("[aria-invalid]"))x.removeAttribute("aria-invalid");
+  let input=$('start');
+  try{
+    updateDates();
+    input=$("opening");
+    const opening=Calendar.cents(input.value,true);
+    const data=rows.map(row=>{
+      const kind=row.querySelector(".kind select");
+      if(kind)kind.className=kind.value==="expected"?"variable":"";
+      input=row.querySelector(".amount");
+      const amount=Calendar.cents(input.value);
+      return {amount,name:row.querySelector(".name").value.trim()||(kind?"Pay":"Bill"),day:Number(row.querySelector(".date").value),type:kind?kind.value:"bill"};
+    });
+    render(Calendar.calculate($("start").value,opening,data));
+    $("error").hidden=true; $("valid").hidden=false; $("print").disabled=false;
+  }catch(e){
+    input.setAttribute("aria-invalid","true"); $("valid").hidden=true; $("error").hidden=false; $("print").disabled=true;
+    $("error").textContent=(input.getAttribute("aria-label")||(input.id==="start"?"First day":"Opening cash"))+" — "+e.message;
+  }
+}
+function edit(){dirty=true;if(mode==="Fictional example")mode="Edited example";refresh()}
+function loadExample(example){
+  if(dirty&&!window.confirm("Replace the current entries? They are only held on this page."))return;
+  seq=0;dirty=false;mode=example?"Fictional example":"Your entries";
+  $("start").value=today(); $("opening").value=example?"780.00":"0.00";
+  $("pay").replaceChildren();$("bill").replaceChildren();listed="";
+  updateDates(); if(example)for(const data of Calendar.sample)add(...data);
+  refresh();
+}
+$("inputs").onsubmit=e=>e.preventDefault();
+$("inputs").addEventListener("input",edit);
+$("inputs").addEventListener("change",edit);
+$("addPay").onclick=()=>{add('','',0,'confirmed',true);edit()};
+$("addBill").onclick=()=>{add('','',0,'bill',true);edit()};
+$("blank").onclick=()=>loadExample(false);
+$("sample").onclick=()=>loadExample(true);
+$("print").onclick=()=>{refresh();if(!$("valid").hidden)window.print()};
+loadExample(true);
+</script>
+</body>
+</html>
