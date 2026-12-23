@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>Split shipment checker · Practical Spreadsheet Tools</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e34;background:#f4f7f4;font:16px/1.55 system-ui,sans-serif}
+main{width:min(1080px,92%);margin:36px auto 60px}header,.bar,.labels{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #bdcdc7;padding-bottom:14px;font-weight:700}header span{font-size:13px;color:#176455}
+.brand{display:inline-flex;align-items:center;gap:10px}.mark{display:grid;grid-template-columns:repeat(2,10px);gap:3px;transform:skewY(-12deg)}.mark i{height:10px;background:#106354;border-radius:2px}.mark i:last-child{background:#e4a63a}
+h1{font-size:clamp(32px,5vw,54px);letter-spacing:-.045em;line-height:1.08;margin:36px 0 12px}h2{font-size:20px;line-height:1.3;margin:0}p{margin:8px 0 16px;max-width:74ch}small,.hint{font-size:14px;color:#496060}.cols{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;margin:26px 0 18px}
+section{min-width:0;padding:24px;background:white;border:1px solid #d3e0d8;border-radius:18px}
+textarea{width:100%;min-height:198px;font:15px/1.75 ui-monospace,Consolas,monospace;border:1px solid #93aaa6;border-radius:9px;resize:vertical;padding:13px;tab-size:9;background:#fbfdfb;color:#162e31;white-space:pre;overflow:auto}label,summary{font-weight:650}summary{cursor:pointer}
+button,.link{display:inline-block;cursor:pointer;font:inherit;font-size:14px;font-weight:650;color:#095c50;border:1px solid #bbd1cb;border-radius:9px;background:white;padding:9px 14px;text-decoration:none}
+button:hover,.link:hover{background:#e9f3ef}.go{background:#005e50;color:#fff;border-color:#005e50}.go:hover{background:#064639}button:disabled{opacity:.52;cursor:default}button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #c18019;outline-offset:3px}
+.bar{margin-top:13px}.labels{margin:16px 0;padding:14px;background:#eef7f2;border-radius:10px;font-size:13px}.labels strong{display:block;font-size:25px;line-height:1.25;letter-spacing:-.04em}.labels>div:last-child{color:#895111}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums;text-align:left;overflow-wrap:anywhere}
+th,td{padding:7px 4px;border-bottom:1px solid #dfebe4}th{color:#4d6362}td:last-child,th:last-child{text-align:right}.scroll{max-height:270px;overflow:auto}
+#holds{font-size:14px;color:#743f0d;margin:16px 0 0;padding-left:22px;max-height:170px;overflow:auto;overflow-wrap:anywhere}#holds:empty{margin:0}
+#state{font-size:14px;margin:12px 0 0}#state.warn{color:#854409;font-weight:600}
+.next{background:#0e3837;color:white;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:18px}.next p{font-size:15px;color:#d3e7df;margin-bottom:0;max-width:65ch}.next .link{background:#ffd888;border-color:#ffd888;color:#19312c}.next .link:hover{background:#ffe7be}details{margin:22px 0;max-width:86ch}details p{font-size:15px}.tag{color:#895111;font-size:13px;font-weight:650}.hidden,[hidden]{display:none!important}#manual{min-height:82px}
+@media(max-width:790px){.cols{grid-template-columns:1fr}section{padding:18px}main{margin-top:18px}.bar{gap:8px}button{padding:9px 11px}}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand"><span aria-hidden="true" class="mark"><i></i><i></i><i></i><i></i></span>Practical Spreadsheet Tools</div><span>Free tool &nbsp; / &nbsp; Runs offline</span></header>
+<h1>Check split shipments</h1>
+<p>Turn several parcels into one shipped quantity per order. If the same parcel appears twice, the whole order stays out of the totals until you check it.</p>
+<div class="cols">
+<section>
+<div class="bar" style="margin-top:0"><h2>1 &nbsp;Paste parcel rows</h2><span id="badge" class="tag">Fictional example</span></div>
+<p class="hint">Copy three columns from a spreadsheet, without headings. Use one row per parcel and a unique reference for every parcel. Only include the IDs and quantity.</p>
+<label for="input">Order ID &nbsp; · &nbsp; Parcel ID &nbsp; · &nbsp; Units</label>
+<textarea id="input" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-describedby="rules"></textarea>
+<div class="bar"><button class="go" id="check">Check rows</button><button id="example">Load example</button><button id="clear">Clear</button></div>
+<p class="hint" id="rules">Use tabs between columns and whole units. Zero is valid. Check up to 5,000 rows. Clear the example before pasting your own data.</p>
+</section>
+<section>
+<h2>2 &nbsp;Review totals</h2>
+<div class="labels"><div><strong id="count">–</strong>Ready orders</div><div><strong id="qty">–</strong>Ready units</div><div><strong id="held">–</strong>Rows held</div></div>
+<div class="scroll"><table><thead><tr><th>Order ID</th><th>Parcels</th><th>Units</th></tr></thead><tbody id="results"></tbody></table></div>
+<ul id="holds"></ul>
+<div class="bar"><button class="go" id="copy" disabled>Copy order IDs and units</button></div>
+<p id="state" role="status" aria-live="polite"></p>
+<textarea id="manual" readonly hidden aria-label="Select and copy the two output columns" spellcheck="false"></textarea>
+<p class="hint">In Excel, format the first destination column as <b>Text</b> before pasting. Check leading zeros and dates. The copy includes two columns without headings.</p>
+</section>
+</div>
+<section class="next">
+<div><h2>Which orders are still short?</h2><p>Compare your checked totals against orders in desktop Excel. The optional kit includes blank and worked files for up to 250 unique orders per export. Fix held rows before comparing.</p></div>
+<a class="link" href="https://payhip.com/b/aEYNL" rel="noopener noreferrer" target="_blank">View Excel kit · A$12 ↗</a>
+</section>
+<details><summary>How the checker handles your data</summary>
+<p>Paste plain, tab-separated values for one reporting period. IDs must begin with a letter or digit and use only A–Z, 0–9, spaces, full stops, hyphens, underscores and slashes, up to 80 characters. Matching ignores case, trims surrounding spaces and collapses repeated spaces. The first spelling is kept. Leading zeros count.</p>
+<p>Each parcel reference must be unique across the entire paste. A missing or repeated reference, malformed row or invalid quantity holds every row for that order. An unrecognised order ID blocks copying across the batch. Empty lines are ignored. Units must be whole numbers from 0 to 999,999,999. This is an order-level check. For item lines or reused parcel numbers, verify and regroup the source first.</p>
+<p>The page calculates in your browser. It does not save or upload rows. Copying puts data on your device clipboard, which may sync between devices. Clear resets the page, not the system clipboard. The optional kit link opens Payhip separately.</p>
+</details>
+<noscript>Enable JavaScript in a local browser to run these checks.</noscript>
+</main>
+<script id="engine">
+function checkParcels(source) {
+  const lines = source.replace(/\r\n?/g,'\n').split('\n');
+  const tidy = s => (s || '').replace(/\u00a0/g,' ').replace(/ +/g,' ').replace(/^ | $/g,'');
+  const valid = s => /^[A-Za-z0-9][A-Za-z0-9 ._/-]{0,79}$/.test(s);
+  const groups = new Map(), parcels = new Map(), holds = [], totals = [];
+  let count = 0, blocked = false;
+  if(source.length>1100000) throw Error('Paste a smaller batch of at most 5,000 parcel rows.');
+  lines.forEach((line,i) => {
+    if(/^ *$/.test(line)) return;
+    if(++count > 5000) throw Error('Check up to 5,000 parcel rows at a time.');
+    const cells = line.split('\t'), id = tidy(cells[0]), ref = tidy(cells[1]), qty = tidy(cells[2]);
+    const key = id.toUpperCase(), code = ref.toUpperCase();
+    const row = {n:i+1,id,ref,qty,issues:[]};
+    if(cells.length !== 3) row.issues.push('expected three tab-separated columns');
+    if(!valid(id)){row.issues.push('check order ID'); blocked=true}
+    if(!valid(ref)) row.issues.push('check parcel ID');
+    if(!/^\d{1,9}$/.test(qty)) row.issues.push('check whole units (0 to 999,999,999)');
+    if(valid(ref)){
+      const prior = parcels.get(code);
+      if(prior){
+        if(!prior.repeat){prior.issues.push('parcel repeated on row '+row.n);prior.repeat=true}
+        row.issues.push('same parcel as row '+prior.n);
+      } else parcels.set(code,row);
+    }
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push(row);
+  });
+  let held=0, units=0;
+  for(const rows of groups.values()){
+    const bad = rows.filter(row=>row.issues.length);
+    if(bad.length){
+      held+=rows.length;
+      for(const row of bad) holds.push('Row '+row.n+' · '+(valid(row.id)?row.id:'Unknown order')+' — '+row.issues.join(', ')+'. All '+rows.length+' row'+(rows.length===1?'':'s')+' for this order held.');
+      continue;
+    }
+    const total=rows.reduce((v,r)=>v+Number(r.qty),0);
+    totals.push([rows[0].id,rows.length,total]);units+=total;
+  }
+  return {count,totals,units,held,holds,blocked,tsv:blocked?'':totals.map(([id,,q])=>id+'\t'+q).join('\r\n')};
+}
+</script>
+<script>
+const el=id=>document.getElementById(id);
+const sample='A-410\tBX-11\t4\nA-410\tBX-12\t3\nA-411\tBX-13\t8\n00067\tBX-14\t0\nA-419\tBX-15\t2\nA-419\tBX-15\t2';
+let clipboardRows='';
+function statusLine(s,warn=false){el('state').textContent=s;el('state').className=warn?'warn':''}
+function reset(){
+  clipboardRows='';el('copy').disabled=true;el('manual').hidden=true;el('manual').value='';
+  el('badge').hidden=el('input').value!==sample;
+  el('results').replaceChildren();el('holds').replaceChildren();
+  for(const id of ['count','qty','held'])el(id).textContent='–';
+  statusLine('Choose Check rows to update the totals.');
+}
+function check(){
+  reset();let report;
+  try{report=checkParcels(el('input').value)}catch(err){statusLine(err.message,true);return}
+  const {count,totals,held,units,holds,blocked,tsv}=report;
+  el('count').textContent=totals.length;el('held').textContent=held;el('qty').textContent=units.toLocaleString('en-AU');
+  for(const row of totals){
+    const tr=document.createElement('tr');
+    for(const v of row){const td=document.createElement('td');td.textContent=v;tr.append(td)}
+    el('results').append(tr);
+  }
+  for(const warning of holds){const li=document.createElement('li');li.textContent=warning;el('holds').append(li)}
+  if(!count){statusLine('Paste rows first.');return}
+  if(blocked){statusLine('Copy paused. Fix unknown order IDs and check again.',true);return}
+  clipboardRows=tsv;el('copy').disabled=!tsv;
+  el('copy').textContent=held?'Copy ready orders only':'Copy order IDs and units';
+  let note=held?'Held rows are excluded. Resolve all flags before reconciliation.':count+' parcel rows checked.';
+  if(totals.length>250)note+=' More than 250 orders exceeds the Excel kit limit.';
+  statusLine(note,held>0||totals.length>250);
+}
+el('copy').onclick=async()=>{
+  const data=clipboardRows;if(!data)return;
+  try{await navigator.clipboard.writeText(data);if(data===clipboardRows)statusLine('Copied ready orders only. Paste into two columns, starting in a Text column.')}
+  catch{if(data!==clipboardRows)return;el('manual').hidden=false;el('manual').value=data;el('manual').select();statusLine('Copy the selected rows with Ctrl+C or Cmd+C.')}
+};
+el('check').onclick=check;el('example').onclick=()=>{el('input').value=sample;check()};
+el('clear').onclick=()=>{el('input').value='';reset();el('input').focus()};
+el('input').addEventListener('input',reset);el('example').click();
+</script>
+</body>
+</html>
