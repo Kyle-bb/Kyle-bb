@@ -2,6 +2,16 @@
 
 Use this example to answer two questions from separate order and dispatch exports: which orders shipped a different quantity, and which IDs appear in only one export?
 
+## One order, several parcels
+
+[Download the free split shipment checker](https://github.com/Kyle-bb/Kyle-bb/raw/refs/heads/main/samples/order-shipment-reconciliation/check-parcels.html) or [inspect the source](check-parcels.html). Open the saved HTML file in your browser. The page works offline. It does not upload your rows.
+
+1. Copy three columns without headings in this order — order ID, unique parcel reference, units. Use one row per parcel. The checker accepts up to 5,000 rows.
+2. Choose **Check rows**. Two different parcel references with four and three units give seven shipped units. If the same reference appears twice, both rows and every other row for the affected order stay out of the totals. Correct the export before comparing.
+3. Copy the ready totals into a sheet with the first column formatted as **Text**. Keep the IDs and quantities together. Compare the totals using the formula below or the [optional Excel workbook](#optional-workbook-for-repeated-checks).
+
+If a parcel contains several line items, first verify its total quantity. For returns, separate the return rows before using this check.
+
 ## Start with two small exports
 
 The fictional examples below use order-level totals. Load order IDs as text before importing so `00067` stays distinct from `67`. Use the same time window or include older open orders when reconciling a backlog.
